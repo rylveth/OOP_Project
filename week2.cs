@@ -31,7 +31,7 @@ public abstract class Cihaz1
 
 public class Lamba : Cihaz1, IAyarlanabilir
 {
-    public int Parlaklik { get; set; }
+    public int Parlaklik { get; private set; }
     public Lamba(string kimlik, string ad):base(kimlik, ad)
     {
         Parlaklik = 50;
@@ -62,7 +62,7 @@ public class Lamba : Cihaz1, IAyarlanabilir
 
 public class Klima : Cihaz1, IAyarlanabilir
 {
-    public int HedefSicaklik { get; set; }
+    public int HedefSicaklik { get; private set; }
     public Klima(string kimlik, string ad) : base(kimlik, ad)
     {
         HedefSicaklik = 24;
@@ -229,9 +229,32 @@ class week2
                     {
                         Console.WriteLine($"HATA: {ex.Message}");
                     }
-
                     break;
+                
                 case "5":
+                    try
+                    {
+                        Console.Write("Aranan Cihaz Kimliği: ");
+                        string arananKimlik = Console.ReadLine();
+                        bool kimlikBulundu = false;
+                        foreach (Cihaz1 c in cihazlar1)
+                        {
+                            if (c.Kimlik == arananKimlik) kimlikBulundu = true;
+                        }
+                        if (!kimlikBulundu) throw new Exception("Bu kimlige sahip cihaz bulunamadi.");
+
+                        foreach (Cihaz1 c in cihazlar1)
+                        {
+                            
+                        }
+                        
+
+
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"HATA: {ex.Message}");
+                    }
                     
                     break;
                 case "0":
