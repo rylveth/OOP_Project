@@ -11,8 +11,8 @@ public class Cihaz
 {
     public string Kimlik { get; private set; }
     public string Ad { get; set; }
-    public bool AcikMi { get; set; }
-    public CihazTuru Tur { get; set; }
+    private bool AcikMi { get; set; }
+    private CihazTuru Tur { get; set; }
 
     public Cihaz(string kimlik, string ad, CihazTuru cihazTuru)
     {
@@ -42,9 +42,7 @@ public class Cihaz
     
 }
 
-
-
-class week1
+class Week1
 {
     static void Main()
     {
@@ -54,9 +52,9 @@ class week1
         {
             Console.WriteLine("MENÜ\n1. Cihazları Listele\n2. Yeni Cihaz Ekle\n3. Cihazı Aç\n4. Cihazı Kapat\n0. Çıkış");
             Console.Write("Seçiminiz: ");
-            string secim = Console.ReadLine();
+            var secim = Console.ReadLine();
             Console.WriteLine();
-
+            
             switch (secim)
             {
                 case "1":

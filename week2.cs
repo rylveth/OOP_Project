@@ -7,9 +7,9 @@ public abstract class Cihaz1
 {
     public string Kimlik { get; private set; }
     public string Ad { get; set; }
-    public bool AcikMi { get; set; }
+    protected bool AcikMi { get; private set; }
 
-    public Cihaz1(string kimlik, string ad)
+    protected Cihaz1(string kimlik, string ad)
     {
         Kimlik = kimlik;
         Ad = ad;
@@ -31,7 +31,7 @@ public abstract class Cihaz1
 
 public class Lamba : Cihaz1, IAyarlanabilir
 {
-    public int Parlaklik { get; private set; }
+    private int Parlaklik { get; set; }
     public Lamba(string kimlik, string ad):base(kimlik, ad)
     {
         Parlaklik = 50;
@@ -44,6 +44,7 @@ public class Lamba : Cihaz1, IAyarlanabilir
             if (AcikMi == false) throw new Exception("Lamba kapaliyken ayarlanamaz.");
             if (deger<1 || deger>100) throw new Exception("Parlaklik degeri 1-100 arasında olmalidir.");
             Parlaklik = deger;
+            Console.WriteLine($"Parlaklık %{Parlaklik} yapıldı.");
         }
         catch(Exception ex)
         {
@@ -55,14 +56,14 @@ public class Lamba : Cihaz1, IAyarlanabilir
     {
         Console.WriteLine($"Kimlik: {Kimlik}");
         Console.WriteLine($"Ad: {Ad}");
-        Console.WriteLine($"Durum: {AcikMi}");
+        Console.WriteLine($"Durum: {(AcikMi ? "AÇIK" : "KAPALI")}");
         Console.WriteLine($"Parlaklik: {Parlaklik}");
     }
 }
 
 public class Klima : Cihaz1, IAyarlanabilir
 {
-    public int HedefSicaklik { get; private set; }
+    private int HedefSicaklik { get; set; }
     public Klima(string kimlik, string ad) : base(kimlik, ad)
     {
         HedefSicaklik = 24;
@@ -72,9 +73,10 @@ public class Klima : Cihaz1, IAyarlanabilir
     {
         try
         {
-            if (AcikMi == false) throw new Exception("Klima kapaliyken ayarlanamaz.");
-            if (deger<16 || deger>30) throw new Exception("Hedef sicaklik degeri 16-30 derece arasında olmalidir.");
+            if (!AcikMi) throw new Exception("Klima kapaliyken ayarlanamaz.");
+            if (deger is <16 or >30) throw new Exception("Hedef sicaklik degeri 16-30 derece arasında olmalidir.");
             HedefSicaklik = deger;
+            Console.WriteLine($"Hedef sıcaklık {HedefSicaklik} derece yapıldı.");
         }
         catch(Exception ex)
         {
@@ -86,7 +88,7 @@ public class Klima : Cihaz1, IAyarlanabilir
     {
         Console.WriteLine($"Kimlik: {Kimlik}");
         Console.WriteLine($"Ad: {Ad}");
-        Console.WriteLine($"Durum: {AcikMi}");
+        Console.WriteLine($"Durum: {(AcikMi ? "AÇIK" : "KAPALI")}");
         Console.WriteLine($"Hedef sicaklik: {HedefSicaklik}");
     }
 }
@@ -95,18 +97,17 @@ public class GuvenlikSistemi : Cihaz1
 {
     public GuvenlikSistemi(string kimlik, string ad) : base(kimlik, ad)
     {
-        
     }
-
+    
     public override void BilgileriGoster()
     {
         Console.WriteLine($"Kimlik: {Kimlik}");
         Console.WriteLine($"Ad: {Ad}");
-        Console.WriteLine($"Durum: {AcikMi}");
+        Console.WriteLine($"Durum: {(AcikMi ? "AÇIK" : "KAPALI")}");
     }
 }
 
-class week2
+class Week2
 {
     static void Main1()
     {
@@ -237,18 +238,27 @@ class week2
                         Console.Write("Aranan Cihaz Kimliği: ");
                         string arananKimlik = Console.ReadLine();
                         bool kimlikBulundu = false;
+                        Cihaz1 arananCihaz=null;
                         foreach (Cihaz1 c in cihazlar1)
                         {
-                            if (c.Kimlik == arananKimlik) kimlikBulundu = true;
+                            if (c.Kimlik == arananKimlik)
+                            {
+                                kimlikBulundu = true;
+                                arananCihaz = c;
+                                break;
+                            }
                         }
                         if (!kimlikBulundu) throw new Exception("Bu kimlige sahip cihaz bulunamadi.");
-
-                        foreach (Cihaz1 c in cihazlar1)
+                        if (arananCihaz is IAyarlanabilir ayarlanabilir)
                         {
-                            
+                            Console.Write("Yeni değeri giriniz: ");
+                            if(!int.TryParse(Console.ReadLine(), out int yeniDeger)) throw new Exception("Geçerli bir sayı giriniz");
+                            ayarlanabilir.Ayarla(yeniDeger);
                         }
-                        
-
+                        else
+                        {
+                            throw new Exception("Bu cihaz ayarlanamaz.");
+                        }
 
                     }
                     catch (Exception ex)
