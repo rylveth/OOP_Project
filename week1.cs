@@ -42,6 +42,8 @@ public class Cihaz
     
 }
 
+
+
 class week1
 {
     static void Main()
