@@ -44,7 +44,7 @@ public class Cihaz
 
 class Week1
 {
-    static void Main()
+    static void Main0()
     {
         List<Cihaz> cihazlar = new List<Cihaz>();
 
