@@ -6,7 +6,7 @@ public interface ISenaryo
 
 public class EvdenCikisSenaryosu: ISenaryo
 {
-    public string senaryoAd { get; private set; } ="Evden Çıkış Senaryosu"
+    public string senaryoAd { get; private set; } = "Evden Çıkış Senaryosu";
     public void Calistir(List<Cihaz4> cihazlar)
     {
         foreach(Cihaz4 cihaz in cihazlar)
@@ -19,7 +19,7 @@ public class EvdenCikisSenaryosu: ISenaryo
 
 public class GeceSenaryosu: ISenaryo
 {
-    public string senaryoAd { get; private set; }="Gece Senaryosu"
+    public string senaryoAd { get; private set; } = "Gece Senaryosu";
     public void Calistir(List<Cihaz4> cihazlar)
     {
         foreach (Cihaz4 cihaz in cihazlar)
@@ -119,6 +119,7 @@ public class CihazYoneticisi4
 
         _cihazlar.Add(yeniCihaz);
         _bildirimServisi.BildirimGonder($"{yeniCihaz.Ad} sisteme eklendi.");
+        _dosyaKayitServisi.KayitEkle($"Cihaz eklendi: {yeniCihaz.Ad} (Kimlik: {yeniCihaz.Kimlik})");
     }
 
     public void CihazlariListele()
@@ -143,6 +144,7 @@ public class CihazYoneticisi4
 
         cihaz.Ac();
         _bildirimServisi.BildirimGonder($"{cihaz.Ad} açıldı.");
+        _dosyaKayitServisi.KayitEkle($"Cihaz açıldı: {cihaz.Ad} (Kimlik: {cihaz.Kimlik})");
     }
 
     public void CihazKapat(string kimlik)
@@ -153,6 +155,7 @@ public class CihazYoneticisi4
 
         cihaz.Kapat();
         _bildirimServisi.BildirimGonder($"{cihaz.Ad} kapatıldı.");
+        _dosyaKayitServisi.KayitEkle($"Cihaz kapatıldı: {cihaz.Ad} (Kimlik: {cihaz.Kimlik})");
     }
 
     public void CihazAyarla(string kimlik, int yeniDeger)
@@ -165,6 +168,7 @@ public class CihazYoneticisi4
             ayarlanabilir.Ayarla(yeniDeger);
             string birimMesaji = cihaz is Klima4 ? $"{yeniDeger} dereceye" : $"%{yeniDeger} seviyesine";
             _bildirimServisi.BildirimGonder($"{cihaz.Ad} {birimMesaji} ayarlandı.");
+            _dosyaKayitServisi.KayitEkle($"Cihaz ayarlandı: {cihaz.Ad} (Kimlik: {cihaz.Kimlik}) -> {birimMesaji}");
         }
         else
         {
@@ -178,6 +182,11 @@ public class CihazYoneticisi4
         senaryo.Calistir(_cihazlar);
         _bildirimServisi.BildirimGonder($"{senaryo.senaryoAd} çalıştırıldı.");
         _dosyaKayitServisi.KayitEkle($"{senaryo.senaryoAd} çalıştırıldı.");
+    }
+    
+    public void İslemGecmisiniGoster()
+    {
+        _dosyaKayitServisi.GecmisiGoster();
     }
 }
 
@@ -278,12 +287,13 @@ class Week4
 {
     static void Main3()
     {
-        IBildirimServisi bildirimServisi = new KonsolBildirimServisi();
-        CihazYoneticisi yonetici = new CihazYoneticisi(bildirimServisi);
+        IBildirimServisi4 bildirimServisi = new KonsolBildirimServisi4();
+        DosyaKayitServisi dosyaKayitServisi = new DosyaKayitServisi();
+        CihazYoneticisi4 yonetici = new CihazYoneticisi4(bildirimServisi, dosyaKayitServisi);
 
         while (true)
         {
-            Console.WriteLine("\nMENÜ\n1. Cihazları Listele\n2. Yeni Cihaz Ekle\n3. Cihazı Aç\n4. Cihazı Kapat\n5. Cihaz Ayarla\n0. Çıkış");
+            Console.WriteLine("\nMENÜ\n1. Cihazları Listele\n2. Yeni Cihaz Ekle\n3. Cihazı Aç\n4. Cihazı Kapat\n5. Cihaz Ayarla\n6. Senaryo Çalıştır\n7. İşlem Geçmişini Göster\n0. Çıkış");
             Console.Write("Seçiminiz: ");
             string secim = Console.ReadLine();
             Console.WriteLine();
@@ -306,11 +316,11 @@ class Week4
                         Console.Write("Cihaz Türü Seçiniz (1: Lamba, 2: Klima, 3: Güvenlik Sistemi): ");
                         string turSecim = Console.ReadLine();
 
-                        Cihaz3 yeniCihaz = turSecim switch
+                        Cihaz4 yeniCihaz = turSecim switch
                         {
-                            "1" => new Lamba3(yeniKimlik, yeniAd),
-                            "2" => new Klima3(yeniKimlik, yeniAd),
-                            "3" => new GuvenlikSistemi3(yeniKimlik, yeniAd),
+                            "1" => new Lamba4(yeniKimlik, yeniAd),
+                            "2" => new Klima4(yeniKimlik, yeniAd),
+                            "3" => new GuvenlikSistemi4(yeniKimlik, yeniAd),
                             _ => throw new Exception("Geçersiz cihaz türü seçtiniz.")
                         };
 
@@ -338,6 +348,21 @@ class Week4
                             throw new Exception("Geçerli bir sayı giriniz.");
 
                         yonetici.CihazAyarla(arananKimlik, yeniDeger);
+                        break;
+                    case "6":
+                        Console.Write("Senaryo seçiniz (Gece=1, Evden Çıkış=2: ");
+                        string senaryoSecim = Console.ReadLine();
+                        ISenaryo secilenSenaryo = senaryoSecim switch
+                        {
+                            "1" => new GeceSenaryosu(),
+                            "2" => new EvdenCikisSenaryosu(),
+                            _ => throw new Exception("Geçersiz seçim.")
+                        };
+                        yonetici.SenaryoCalistir(secilenSenaryo);
+                        break;
+                    
+                    case "7":
+                        yonetici.İslemGecmisiniGoster();
                         break;
 
                     case "0":
