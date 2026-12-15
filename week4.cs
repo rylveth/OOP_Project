@@ -285,7 +285,7 @@ public class GuvenlikSistemi4 : Cihaz4
 
 class Week4
 {
-    static void Main3()
+    static void Main()
     {
         IBildirimServisi4 bildirimServisi = new KonsolBildirimServisi4();
         DosyaKayitServisi dosyaKayitServisi = new DosyaKayitServisi();
